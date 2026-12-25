@@ -1,0 +1,10 @@
+# compile vhdl design source files
+vhdl xil_defaultlib  \
+"../../../../TestIP.ip_user_files/bd/design_1/ipshared/93b7/hdl/led_display_ctrl.vhd" \
+"../../../../TestIP.ip_user_files/bd/design_1/ipshared/93b7/hdl/vending_core.vhd" \
+"../../../../TestIP.ip_user_files/bd/design_1/ipshared/93b7/hdl/vending_ip_v1_0_S00_AXI.vhd" \
+"../../../../TestIP.ip_user_files/bd/design_1/ipshared/93b7/hdl/vending_ip_v1_0.vhd" \
+"../../../../TestIP.ip_user_files/bd/design_1/ip/design_1_vending_ip_0_0/sim/design_1_vending_ip_0_0.vhd" \
+
+# Do not sort compile order
+nosort

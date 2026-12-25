@@ -1,0 +1,18 @@
+#-----------------------------------------------------------
+# Vivado v2022.2 (64-bit)
+# SW Build 3671981 on Fri Oct 14 05:00:03 MDT 2022
+# IP Build 3669848 on Fri Oct 14 08:30:02 MDT 2022
+# Start of session at: Sat Dec 26 01:06:35 2026
+# Process ID: 23204
+# Current directory: C:/Users/ADMIN/VendingMachine/VendingMachineSystem
+# Command line: vivado.exe -gui_launcher_event rodinguilauncherevent21664 C:\Users\ADMIN\VendingMachine\VendingMachineSystem\VendingMachineSystem.xpr
+# Log file: C:/Users/ADMIN/VendingMachine/VendingMachineSystem/vivado.log
+# Journal file: C:/Users/ADMIN/VendingMachine/VendingMachineSystem\vivado.jou
+# Running On: DESKTOP-R04VLRC, OS: Windows, CPU Frequency: 3793 MHz, CPU Physical cores: 16, Host memory: 16438 MB
+#-----------------------------------------------------------
+start_gui
+open_project C:/Users/ADMIN/VendingMachine/VendingMachineSystem/VendingMachineSystem.xpr
+update_compile_order -fileset sources_1
+open_bd_design {C:/Users/ADMIN/VendingMachine/VendingMachineSystem/VendingMachineSystem.srcs/sources_1/bd/design_1/design_1.bd}
+open_run impl_1
+report_utilization -name utilization_1
