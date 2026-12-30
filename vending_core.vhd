@@ -235,7 +235,6 @@ begin
                             err_code      <= ERR_INSUFFICIENT;
                             current_state <= S_ERROR;
                         else
-                            -- ?? ?i?u ki?n mua: tr? t?n kho và tính ti?n th?a
                             diff_amt        := bal_reg - price(item_idx);
                             stock(item_idx) <= stock(item_idx) - 1;
                             paid_reg        <= price(item_idx);
