@@ -4,7 +4,7 @@ use IEEE.NUMERIC_STD.ALL;
 
 entity led_display_ctrl is
     Generic (
-        STRETCH_CYCLES : integer := 80_000_000 -- Keo dai xung 0.8 giay o clock 100 MHz
+        STRETCH_CYCLES : integer := 80_000_000 
     );
     Port (
         clk          : in  STD_LOGIC;
@@ -38,13 +38,12 @@ architecture Behavioral of led_display_ctrl is
 
 begin
 
-    -- 1. LED[3:0] hien thi so du (dang nap -> curr_balance; vua mua xong -> last_change)
+    --  LED[3:0] hien thi so du 
     display_bal <= curr_balance when unsigned(curr_balance) > 0 else
                    last_change  when done = '1' else
                    (others => '0');
     led <= display_bal(3 downto 0);
 
-    -- 2. Bo keo dai xung ~0.8s cho 3 den bao tra xu thua (de mat thuong kip nhin)
     process(clk)
     begin
         if rising_edge(clk) then
@@ -74,15 +73,14 @@ begin
         end if;
     end process;
 
-    -- 3. Xuat truc tiep mau cho RGB LED0 (Trang thai may)
     process(err_code, state)
     begin
         if err_code /= "000" then
             rgb0 <= "100"; -- Do: Bao loi (thieu tien / het hang)
         else
             case state is
-                when "000"  => rgb0 <= "001"; -- S_IDLE: Xanh duong
-                when "001"  => rgb0 <= "110"; -- S_ACCEPT: Vang (Do + Xanh la)
+                when "000"  => rgb0 <= "001"; -- S_IDLE: Xanh duonng
+                when "001"  => rgb0 <= "110"; -- S_ACCEPT: Vang 
                 when "100" | "101" | "110" =>
                                rgb0 <= "010"; -- Nha hang / Tra thua / Xong: Xanh la
                 when others => rgb0 <= "001";
@@ -90,9 +88,9 @@ begin
         end if;
     end process;
 
-    -- 4. Xuat truc tiep cho RGB LED 1, 2, 3 (Bao tra xu 1, 2, 5)
+    -- Xuat truc tiep cho RGB LED 1, 2, 3 (Bao tra xu 1, 2, 5)
     rgb1 <= "010" when cnt_c1 > 0 else "000"; -- Xanh la: Tra xu 1
     rgb2 <= "001" when cnt_c2 > 0 else "000"; -- Xanh duong: Tra xu 2
-    rgb3 <= "101" when cnt_c5 > 0 else "000"; -- Tim: Tra xu 5
+    rgb3 <= "101" when cnt_c5 > 0 else "000"; -- Tim:  xu 5
 
 end Behavioral;
