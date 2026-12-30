@@ -2,6 +2,7 @@ library IEEE;
 use IEEE.STD_LOGIC_1164.ALL;
 use IEEE.NUMERIC_STD.ALL;
 
+
 entity led_display_ctrl is
     Generic (
         STRETCH_CYCLES : integer := 80_000_000 
