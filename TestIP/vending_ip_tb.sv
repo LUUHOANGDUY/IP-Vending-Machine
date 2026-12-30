@@ -1,5 +1,4 @@
 `timescale 1ns / 1ps
-
 import axi_vip_pkg::*;
 import design_1_axi_vip_0_0_pkg::*;
 
