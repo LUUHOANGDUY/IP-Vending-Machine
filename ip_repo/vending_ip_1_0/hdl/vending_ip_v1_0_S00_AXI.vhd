@@ -65,7 +65,6 @@ architecture arch_imp of vending_ip_v1_0_S00_AXI is
     signal change_reg   : STD_LOGIC_VECTOR(31 downto 0);
     signal stock_reg    : STD_LOGIC_VECTOR(31 downto 0);
 
-    -- Day noi noi bo voi loi FSM va dieu khien LED
     signal state          : STD_LOGIC_VECTOR(2 downto 0);
     signal busy           : STD_LOGIC;
     signal done           : STD_LOGIC;
@@ -95,7 +94,6 @@ begin
     S_AXI_RRESP   <= axi_rresp;
     S_AXI_RVALID  <= axi_rvalid;
 
-    -- Kenh ghi dia chi (AW)
     process(S_AXI_ACLK)
     begin
         if rising_edge(S_AXI_ACLK) then
@@ -118,7 +116,6 @@ begin
         end if;
     end process;
 
-    -- Kenh ghi du lieu (W)
     process(S_AXI_ACLK)
     begin
         if rising_edge(S_AXI_ACLK) then
@@ -136,7 +133,6 @@ begin
 
     slv_reg_wren <= axi_wready and S_AXI_WVALID and axi_awready and S_AXI_AWVALID;
 
-    -- Cap nhat thanh ghi khi CPU ghi du lieu (CTRL_REG tu xoa sau 1 chu ky)
     process(S_AXI_ACLK)
     begin
         if rising_edge(S_AXI_ACLK) then
@@ -166,7 +162,6 @@ begin
         end if;
     end process;
 
-    -- Kenh phan hoi ghi (B)
     process(S_AXI_ACLK)
     begin
         if rising_edge(S_AXI_ACLK) then
@@ -184,7 +179,6 @@ begin
         end if;
     end process;
 
-    -- Kenh doc dia chi (AR)
     process(S_AXI_ACLK)
     begin
         if rising_edge(S_AXI_ACLK) then
@@ -202,7 +196,6 @@ begin
         end if;
     end process;
 
-    -- Kenh doc du lieu (R)
     process(S_AXI_ACLK)
     begin
         if rising_edge(S_AXI_ACLK) then
@@ -234,7 +227,6 @@ begin
     balance_reg <= x"00" & last_change & last_paid & curr_balance;
     change_reg  <= x"00" & chg_5 & chg_2 & chg_1;
 
-    -- Ket noi loi xu ly FSM
     u_core : entity work.vending_core
         port map (
             clk            => S_AXI_ACLK,
@@ -269,7 +261,6 @@ begin
             coin5_pulse    => coin5_pulse
         );
 
-    -- Ket noi khoi dieu khien LED
     u_led_ctrl : entity work.led_display_ctrl
         generic map (
             STRETCH_CYCLES => 80_000_000
