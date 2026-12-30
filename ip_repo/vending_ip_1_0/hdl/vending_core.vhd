@@ -7,11 +7,10 @@ entity vending_core is
         clk            : in  STD_LOGIC;
         rst_n          : in  STD_LOGIC;
 
-        -- Tin hieu dieu khien (xung 1 chu ky tu CTRL_REG)
         soft_rst       : in  STD_LOGIC;
         coin_code      : in  STD_LOGIC_VECTOR(1 downto 0); -- 01: 1 xu, 10: 2 xu, 11: 5 xu
         coin_valid     : in  STD_LOGIC;
-        item_sel       : in  STD_LOGIC_VECTOR(1 downto 0); -- 00..11: chon mon 0..3
+        item_sel       : in  STD_LOGIC_VECTOR(1 downto 0); -- 00..11: chon món 0..3
         buy_req        : in  STD_LOGIC;
         cancel_req     : in  STD_LOGIC;
         clr_status     : in  STD_LOGIC;
@@ -22,7 +21,7 @@ entity vending_core is
         stock_wdata    : in  STD_LOGIC_VECTOR(31 downto 0);
         stock_reg_out  : out STD_LOGIC_VECTOR(31 downto 0);
 
-        -- Thanh ghi trang thai & so du
+       -- Thanh ghi trang thai & so du
         state          : out STD_LOGIC_VECTOR(2 downto 0);
         busy           : out STD_LOGIC;
         done           : out STD_LOGIC;
@@ -39,7 +38,6 @@ entity vending_core is
         chg_2          : out STD_LOGIC_VECTOR(7 downto 0);
         chg_5          : out STD_LOGIC_VECTOR(7 downto 0);
 
-        -- Xung kich LED bao nha hang & tra tung dong xu (1 chu ky)
         dispense_pulse : out STD_LOGIC;
         coin1_pulse    : out STD_LOGIC;
         coin2_pulse    : out STD_LOGIC;
@@ -53,14 +51,14 @@ architecture Behavioral of vending_core is
         S_IDLE,     -- 000: Cho khach
         S_ACCEPT,   -- 001: Dang nhan xu
         S_CHECK,    -- 010: Kiem tra gia & ton kho
-        S_ERROR,    -- 011: Bao loi (thieu tien / het hang)
+        S_ERROR,    -- 011: Bao loi (thieu tien / het hàng)
         S_DISPENSE, -- 100: Nha hang
-        S_CHANGE,   -- 101: Tra tien thua ( 5 -> 2 -> 1)
-        S_DONE      -- 110: Hoan tat giao dich
+        S_CHANGE,   -- 101: Tra tien thua (Greedy 5 -> 2 -> 1)
+        S_DONE      -- 110: Hoan tat giao d?ch
     );
     signal current_state : state_type := S_IDLE;
 
-    -- Ma loi ERR_CODE
+    -- Mã loi ERR_CODE
     constant ERR_NONE         : STD_LOGIC_VECTOR(2 downto 0) := "000";
     constant ERR_INSUFFICIENT : STD_LOGIC_VECTOR(2 downto 0) := "001"; -- Thieu tien
     constant ERR_OUT_OF_STOCK : STD_LOGIC_VECTOR(2 downto 0) := "010"; -- Het hang
@@ -69,18 +67,16 @@ architecture Behavioral of vending_core is
 
     constant MAX_BALANCE      : unsigned(7 downto 0) := to_unsigned(63, 8);
 
-    -- Mang luu gia va ton kho 4 mon
     type byte_array is array (0 to 3) of unsigned(7 downto 0);
     signal stock : byte_array := (others => to_unsigned(5, 8));
     signal price : byte_array;
 
-    -- Tin hieu tinh toan noi bo
     signal coin_val     : unsigned(7 downto 0);
     signal sel_item_reg : STD_LOGIC_VECTOR(1 downto 0) := "00";
     signal rem_amt      : unsigned(7 downto 0) := (others => '0'); -- Tien thua con lai
     signal is_refund    : STD_LOGIC := '0';
 
-    -- Thanh ghi dem dau ra
+        -- Thanh ghi dem dau ra
     signal bal_reg      : unsigned(7 downto 0) := (others => '0');
     signal paid_reg     : unsigned(7 downto 0) := (others => '0');
     signal lchg_reg     : unsigned(7 downto 0) := (others => '0');
@@ -90,26 +86,22 @@ architecture Behavioral of vending_core is
 
 begin
 
-    -- Giai ma gia 4 mon tu thanh ghi PRICE_REG
     price(0) <= unsigned(price_reg(7 downto 0));
     price(1) <= unsigned(price_reg(15 downto 8));
     price(2) <= unsigned(price_reg(23 downto 16));
     price(3) <= unsigned(price_reg(31 downto 24));
 
-    -- Ghep ton kho 4 mon ra thanh ghi STOCK_REG
     stock_reg_out <= std_logic_vector(stock(3)) &
-                     std_logic_vector(stock(2)) &
-                     std_logic_vector(stock(1)) &
-                     std_logic_vector(stock(0));
+                 std_logic_vector(stock(2)) &
+                 std_logic_vector(stock(1)) &
+                 std_logic_vector(stock(0));
 
-    -- Giai ma menh gia dong xu nap vao
     with coin_code select
         coin_val <= to_unsigned(1, 8) when "01",
                     to_unsigned(2, 8) when "10",
                     to_unsigned(5, 8) when "11",
                     to_unsigned(0, 8) when others;
 
-    -- Ma hoa trang thai FSM sang 3-bit de CPU doc qua STATUS_REG
     with current_state select
         state <= "000" when S_IDLE,
                  "001" when S_ACCEPT,
@@ -122,7 +114,6 @@ begin
 
     busy <= '1' when (current_state = S_CHECK or current_state = S_DISPENSE or current_state = S_CHANGE) else '0';
 
-    -- Gan thanh ghi noi bo ra cong output
     curr_balance <= std_logic_vector(bal_reg);
     last_paid    <= std_logic_vector(paid_reg);
     last_change  <= std_logic_vector(lchg_reg);
@@ -130,7 +121,6 @@ begin
     chg_2        <= std_logic_vector(c2_reg);
     chg_5        <= std_logic_vector(c5_reg);
 
-    -- Tien trinh chinh dieu khien FSM (dong bo canh len clk)
     process(clk)
         variable item_idx : integer range 0 to 3;
         variable diff_amt : unsigned(7 downto 0);
@@ -157,19 +147,17 @@ begin
                 coin2_pulse    <= '0';
                 coin5_pulse    <= '0';
 
-                -- Ton kho mac dinh = 5 moi mon
+               -- Ton kho mac dinh = 5 moi mon
                 stock(0)       <= to_unsigned(5, 8);
                 stock(1)       <= to_unsigned(5, 8);
                 stock(2)       <= to_unsigned(5, 8);
                 stock(3)       <= to_unsigned(5, 8);
             else
-                -- Mac dinh cac xung dau ra chi keo dai 1 chu ky clock
                 dispense_pulse <= '0';
                 coin1_pulse    <= '0';
                 coin2_pulse    <= '0';
                 coin5_pulse    <= '0';
 
-                -- Cho phep CPU cap nhat ton kho bat cu luc nao qua STOCK_REG
                 if stock_we = '1' then
                     stock(0) <= unsigned(stock_wdata(7 downto 0));
                     stock(1) <= unsigned(stock_wdata(15 downto 8));
@@ -178,7 +166,6 @@ begin
                 end if;
 
                 case current_state is
-                    ----------------------------------------------------------------
                     when S_IDLE =>
                         if clr_status = '1' then
                             done      <= '0';
@@ -189,7 +176,7 @@ begin
                         end if;
 
                         if coin_valid = '1' then
-                            -- Bat dau giao dich moi: xoa co giao dich cu
+                           -- Bat dau giao dich moi: xoa co giao dich cu
                             done      <= '0';
                             dispensed <= '0';
                             refunded  <= '0';
@@ -209,7 +196,6 @@ begin
                             err_code <= ERR_INSUFFICIENT;
                         end if;
 
-                    ----------------------------------------------------------------
                     when S_ACCEPT =>
                         if clr_status = '1' then
                             err_code <= ERR_NONE;
@@ -240,7 +226,6 @@ begin
                             current_state <= S_CHANGE;
                         end if;
 
-                    ----------------------------------------------------------------
                     when S_CHECK =>
                         item_idx := to_integer(unsigned(sel_item_reg));
                         if stock(item_idx) = 0 then
@@ -250,7 +235,6 @@ begin
                             err_code      <= ERR_INSUFFICIENT;
                             current_state <= S_ERROR;
                         else
-                            -- Du dieu kien mua: tru ton kho va tinh tien thua
                             diff_amt        := bal_reg - price(item_idx);
                             stock(item_idx) <= stock(item_idx) - 1;
                             paid_reg        <= price(item_idx);
@@ -263,16 +247,13 @@ begin
                             current_state   <= S_DISPENSE;
                         end if;
 
-                    ----------------------------------------------------------------
                     when S_ERROR =>
-                        -- Giu nguyen so du va quay ve S_ACCEPT de khach nap them hoac huy
                         if bal_reg > 0 then
                             current_state <= S_ACCEPT;
                         else
                             current_state <= S_IDLE;
                         end if;
 
-                    ----------------------------------------------------------------
                     when S_DISPENSE =>
                         dispense_pulse <= '1';
                         dispensed      <= '1';
@@ -286,7 +267,6 @@ begin
                             current_state <= S_CHANGE;
                         end if;
 
-                    ----------------------------------------------------------------
                     when S_CHANGE =>
                         -- Thuat toan tham lam: uu tien tra xu 5 -> xu 2 -> xu 1
                         if rem_amt >= 5 then
@@ -308,7 +288,6 @@ begin
                             current_state <= S_DONE;
                         end if;
 
-                    ----------------------------------------------------------------
                     when S_DONE =>
                         if clr_status = '1' then
                             done          <= '0';
@@ -334,13 +313,6 @@ begin
                                 bal_reg       <= coin_val;
                                 current_state <= S_ACCEPT;
                             end if;
-                        elsif buy_req = '1' then
-                            done          <= '0';
-                            dispensed     <= '0';
-                            refunded      <= '0';
-                            lchg_reg      <= (others => '0');
-                            err_code      <= ERR_INSUFFICIENT;
-                            current_state <= S_IDLE;
                         end if;
 
                     when others =>
