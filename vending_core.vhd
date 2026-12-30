@@ -10,7 +10,7 @@ entity vending_core is
         soft_rst       : in  STD_LOGIC;
         coin_code      : in  STD_LOGIC_VECTOR(1 downto 0); -- 01: 1 xu, 10: 2 xu, 11: 5 xu
         coin_valid     : in  STD_LOGIC;
-        item_sel       : in  STD_LOGIC_VECTOR(1 downto 0); -- 00..11: ch?n món 0..3
+        item_sel       : in  STD_LOGIC_VECTOR(1 downto 0); -- 00..11: chon món 0..3
         buy_req        : in  STD_LOGIC;
         cancel_req     : in  STD_LOGIC;
         clr_status     : in  STD_LOGIC;
