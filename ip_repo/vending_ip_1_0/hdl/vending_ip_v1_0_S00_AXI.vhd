@@ -2,6 +2,7 @@ library IEEE;
 use IEEE.STD_LOGIC_1164.ALL;
 use IEEE.NUMERIC_STD.ALL;
 
+
 entity vending_ip_v1_0_S00_AXI is
     generic (
         C_S_AXI_DATA_WIDTH : integer := 32;
