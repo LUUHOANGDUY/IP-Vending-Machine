@@ -4,7 +4,7 @@ use IEEE.NUMERIC_STD.ALL;
 
 entity led_display_ctrl is
     Generic (
-        STRETCH_CYCLES : integer := 80_000_000 -- Kéo dài xung 0.8 giây ? clock 100 MHz
+        STRETCH_CYCLES : integer := 80_000_000 
     );
     Port (
         clk          : in  STD_LOGIC;
@@ -20,11 +20,11 @@ entity led_display_ctrl is
         coin2_pulse  : in  STD_LOGIC;
         coin5_pulse  : in  STD_LOGIC;
 
-        led          : out STD_LOGIC_VECTOR(3 downto 0); -- LED0..3 hi?n th? s? d?
-        rgb0         : out STD_LOGIC_VECTOR(2 downto 0); -- {R, G, B} tr?ng thái máy
-        rgb1         : out STD_LOGIC_VECTOR(2 downto 0); -- {R, G, B} tr? xu 1
-        rgb2         : out STD_LOGIC_VECTOR(2 downto 0); -- {R, G, B} tr? xu 2
-        rgb3         : out STD_LOGIC_VECTOR(2 downto 0)  -- {R, G, B} tr? xu 5
+        led          : out STD_LOGIC_VECTOR(3 downto 0); -- LED0..3 hien thi so du
+        rgb0         : out STD_LOGIC_VECTOR(2 downto 0); -- {R, G, B} trang thai may
+        rgb1         : out STD_LOGIC_VECTOR(2 downto 0); -- {R, G, B} tra xu 1
+        rgb2         : out STD_LOGIC_VECTOR(2 downto 0); -- {R, G, B} tra xu 2
+        rgb3         : out STD_LOGIC_VECTOR(2 downto 0)  -- {R, G, B} tra xu 5
     );
 end led_display_ctrl;
 
@@ -38,13 +38,12 @@ architecture Behavioral of led_display_ctrl is
 
 begin
 
-    -- 1. LED[3:0] hi?n th? s? d? (?ang n?p -> curr_balance; v?a mua xong -> last_change)
+    --  LED[3:0] hien thi so du 
     display_bal <= curr_balance when unsigned(curr_balance) > 0 else
                    last_change  when done = '1' else
                    (others => '0');
     led <= display_bal(3 downto 0);
 
-    -- 2. B? kéo dài xung ~0.8s cho 3 ?èn báo tr? xu th?a (?? m?t th??ng k?p nhìn)
     process(clk)
     begin
         if rising_edge(clk) then
@@ -74,25 +73,24 @@ begin
         end if;
     end process;
 
-    -- 3. Xu?t tr?c ti?p màu cho RGB LED0 (Tr?ng thái máy)
     process(err_code, state)
     begin
         if err_code /= "000" then
-            rgb0 <= "100"; -- ??: Báo l?i (thi?u ti?n / h?t hàng)
+            rgb0 <= "100"; -- Do: Bao loi (thieu tien / het hang)
         else
             case state is
-                when "000"  => rgb0 <= "001"; -- S_IDLE: Xanh d??ng
-                when "001"  => rgb0 <= "110"; -- S_ACCEPT: Vàng (?? + Xanh lá)
+                when "000"  => rgb0 <= "001"; -- S_IDLE: Xanh duonng
+                when "001"  => rgb0 <= "110"; -- S_ACCEPT: Vang 
                 when "100" | "101" | "110" =>
-                               rgb0 <= "010"; -- Nh? hàng / Tr? th?a / Xong: Xanh lá
+                               rgb0 <= "010"; -- Nha hang / Tra thua / Xong: Xanh la
                 when others => rgb0 <= "001";
             end case;
         end if;
     end process;
 
-    -- 4. Xu?t tr?c ti?p cho RGB LED 1, 2, 3 (Báo tr? xu 1, 2, 5)
-    rgb1 <= "010" when cnt_c1 > 0 else "000"; -- Xanh lá: Tr? xu 1
-    rgb2 <= "001" when cnt_c2 > 0 else "000"; -- Xanh d??ng: Tr? xu 2
-    rgb3 <= "101" when cnt_c5 > 0 else "000"; -- Tím: Tr? xu 5
+    -- Xuat truc tiep cho RGB LED 1, 2, 3 (Bao tra xu 1, 2, 5)
+    rgb1 <= "010" when cnt_c1 > 0 else "000"; -- Xanh la: Tra xu 1
+    rgb2 <= "001" when cnt_c2 > 0 else "000"; -- Xanh duong: Tra xu 2
+    rgb3 <= "101" when cnt_c5 > 0 else "000"; -- Tim:  xu 5
 
 end Behavioral;
