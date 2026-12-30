@@ -49,7 +49,7 @@ Các cổng video ở top-level là `VGA_HS_O`, `VGA_VS_O`, `VGA_R[3:0]`, `VGA_G
 | Thư mục/tệp | Nội dung |
 | --- | --- |
 | `rtl/` | Các module thiết kế VHDL (`top.vhd`, `debounce.vhd`, `time_counter.vhd`, `vga_sync.vhd`, `clock_renderer.vhd`, `trig_pkg.vhd`, `font_pkg.vhd`) |
-| `testbench/` | Tệp mô phỏng kiểm thử toàn hệ thống (`tb_top.vhd`, 'tb_vga_sync.vhd') |
+| `testbench/` | Tệp mô phỏng kiểm thử toàn hệ thống (`tb_top.vhd`, `tb_vga_sync.vhd`) |
 | `constraints/` | Tệp gán chân XDC cho kit Arty A7-35T và Pmod VGA |
 | `Bao_cao/` | Báo cáo đồ án dạng PDF |
 
